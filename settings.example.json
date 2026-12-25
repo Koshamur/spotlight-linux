@@ -1,0 +1,21 @@
+{
+  "spotlightEnabled": true,
+  "reduceMotion": false,
+  "appearanceMode": "dark",
+  "darkMode": true,
+  "accent": "#0a84ff",
+  "glassOpacity": 0.42,
+  "glassRim": 0.45,
+  "glassGrain": 0.015,
+  "glassLiquid": 1,
+  "language": "auto",
+  "use24h": true,
+  "terminal": "kitty",
+  "launcher": "",
+  "appUsage": {},
+  "clipHistory": true,
+  "clipAutoPaste": true,
+  "emojiRecent": [],
+  "spotOffsetX": -120,
+  "spotOffsetY": -40
+}

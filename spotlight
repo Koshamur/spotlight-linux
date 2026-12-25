@@ -1,0 +1,152 @@
+#!/bin/sh
+# spotlight — start and control the standalone Spotlight Quickshell config.
+#
+#   spotlight            toggle the search bar (starts the shell if needed)
+#   spotlight toggle     same
+#   spotlight open       open the search bar
+#   spotlight clipboard  open clipboard history
+#   spotlight emoji      open the emoji picker
+#   spotlight apps       open the applications browser
+#   spotlight move DX DY move the panel by DX, DY on-screen pixels
+#   spotlight reset-position  reset the panel to its default position
+#   spotlight close      close the panel (keeps the shell running)
+#   spotlight start      start the shell in the background
+#   spotlight stop       stop the shell
+#   spotlight restart    stop and start it again
+#   spotlight status     print whether it is running
+#
+# The script lives next to shell.qml, so it always targets this config.
+# Install it once for a short command:
+#   ln -sfn ~/.config/quickshell/Spotlight/spotlight ~/.local/bin/spotlight
+
+set -u
+
+SELF=$(readlink -f -- "$0" 2>/dev/null || printf '%s' "$0")
+DIR=$(CDPATH= cd -- "$(dirname -- "$SELF")" && pwd)
+QS=${QS:-qs}
+
+usage() {
+    cat <<EOF
+Usage: spotlight [command]
+
+Commands:
+  toggle (default)  toggle the search bar
+  open              open the search bar
+  clipboard         open clipboard history
+  emoji             open the emoji picker
+  apps              open the applications browser
+  move DX DY        move the panel by DX, DY on-screen pixels
+  reset-position    reset the panel position to the default
+  close             close the panel, keep the shell running
+  start             start the shell in the background
+  stop              stop the shell
+  restart           stop and start the shell
+  status            show whether the shell is running
+
+Config: $DIR
+EOF
+}
+
+list_pid() {
+    "$QS" list --all 2>/dev/null | awk -v cfg="$DIR/shell.qml" '
+        /^Instance /   { pid = "" }
+        /Process ID:/  { pid = $3 }
+        /Config path:/ { p = $0; sub(/^.*Config path: /, "", p); if (p == cfg) { print pid; exit } }
+    '
+}
+
+is_running() {
+    [ -n "$(list_pid)" ]
+}
+
+stop_shell() {
+    if ! is_running; then
+        return 1
+    fi
+    "$QS" kill -p "$DIR" >/dev/null 2>&1 || true
+    i=0
+    while is_running && [ "$i" -lt 50 ]; do
+        i=$((i + 1))
+        sleep 0.1
+    done
+    ! is_running
+}
+
+start_shell() {
+    if is_running; then
+        return 0
+    fi
+    "$QS" -p "$DIR" -d >/dev/null 2>&1 || true
+    i=0
+    while [ "$i" -lt 60 ]; do
+        if "$QS" ipc -p "$DIR" call spotlight close >/dev/null 2>&1; then
+            return 0
+        fi
+        i=$((i + 1))
+        sleep 0.1
+    done
+    echo "spotlight: failed to start (try: qs -p \"$DIR\")" >&2
+    return 1
+}
+
+send() {
+    if ! "$QS" ipc -p "$DIR" call spotlight "$@" >/dev/null 2>&1; then
+        start_shell || exit 1
+        "$QS" ipc -p "$DIR" call spotlight "$@" >/dev/null 2>&1 || {
+            echo "spotlight: '$1' failed" >&2
+            exit 1
+        }
+    fi
+}
+
+cmd=${1:-toggle}
+
+case "$cmd" in
+    toggle|open|clipboard|emoji|apps)
+        send "$cmd"
+        ;;
+    move)
+        if [ "$#" -lt 3 ]; then
+            echo "spotlight: usage: spotlight move DX DY" >&2
+            exit 2
+        fi
+        send move "$2" "$3"
+        ;;
+    reset-position|reset)
+        send resetPosition
+        ;;
+    close)
+        if is_running; then
+            send close
+        fi
+        ;;
+    start)
+        start_shell && echo "spotlight: running (pid $(list_pid))"
+        ;;
+    stop|quit|kill)
+        if stop_shell; then
+            echo "spotlight: stopped"
+        else
+            echo "spotlight: not running"
+        fi
+        ;;
+    restart)
+        stop_shell || true
+        start_shell && echo "spotlight: restarted (pid $(list_pid))"
+        ;;
+    status)
+        if is_running; then
+            echo "spotlight: running (pid $(list_pid))"
+        else
+            echo "spotlight: not running"
+        fi
+        ;;
+    -h|--help|help)
+        usage
+        ;;
+    *)
+        echo "spotlight: unknown command '$cmd'" >&2
+        usage >&2
+        exit 2
+        ;;
+esac

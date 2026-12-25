@@ -1,0 +1,36 @@
+{
+  "spotlightEnabled": true,
+  "reduceMotion": false,
+  "appearanceMode": "dark",
+  "darkMode": true,
+  "accent": "#0a84ff",
+  "glassOpacity": 0.42,
+  "glassRim": 0.45,
+  "glassGrain": 0.015,
+  "glassLiquid": 1,
+  "language": "auto",
+  "use24h": true,
+  "terminal": "kitty",
+  "launcher": "",
+  "appUsage": {
+    "fcitx5-configtool": 1,
+    "openxray": 1,
+    "omarchy-agent-qwen": 2,
+    "omarchy-terminal": 1,
+    "firefox": 1,
+    "btop": 1,
+    "chromium": 1,
+    "space.bigrat.mocktail": 10,
+    "org.vinegarhq.Sober": 1,
+    "Discord": 3,
+    "discord": 2,
+    "com.usebottles.bottles": 2
+  },
+  "clipHistory": true,
+  "clipAutoPaste": true,
+  "emojiRecent": [
+    "🥴"
+  ],
+  "spotOffsetX": -120,
+  "spotOffsetY": -40
+}
