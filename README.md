@@ -95,6 +95,12 @@ cp ~/.config/quickshell/Spotlight/settings.example.json ~/.config/quickshell/Spo
 
 Вставьте строку ниже в hyprland.lua 
 ```
+hl.bind("CTRL + TAB", hl.dsp.exec_cmd("spotlight toggle"), {
+    description = "Spotlight",
+})
+```
+В Omarchy используется другая команда:
+```
 o.bind("CONTROL + TAB", "Spotlight", "spotlight toggle")
 ```
 
